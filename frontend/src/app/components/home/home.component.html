@@ -1,0 +1,51 @@
+<div class="home-container">
+  <div class="header">
+    <h1>InstaStory Fetcher</h1>
+    <p>View and download Instagram Stories anonymously</p>
+  </div>
+
+  <div class="search-box">
+    <div class="input-group">
+      <input 
+        type="text" 
+        [(ngModel)]="username" 
+        (keyup.enter)="fetchStories()"
+        placeholder="Enter Username or Profile URL"
+        [disabled]="isLoading"
+      >
+      <button (click)="fetchStories()" [disabled]="isLoading || !username">
+        <span *ngIf="!isLoading">Fetch Stories</span>
+        <span *ngIf="isLoading" class="loader"></span>
+      </button>
+    </div>
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+  </div>
+
+  <div class="stories-grid" *ngIf="stories.length > 0">
+    <div class="story-card" *ngIf="username">
+      <div class="user-info">
+        <h3>@{{ username }}</h3>
+        <span class="count">{{ stories.length }} Stories</span>
+      </div>
+    </div>
+    
+    <div class="story-card" *ngFor="let story of stories">
+      <div class="media-container">
+        <img [src]="story.thumbnail" alt="Story Thumbnail" class="thumbnail">
+        <div class="type-badge">{{ story.type | titlecase }}</div>
+      </div>
+      <div class="actions">
+        <span class="timestamp">{{ story.takenAt * 1000 | date:'short' }}</span>
+        <button class="download-btn" (click)="download(story)">
+          Download
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && stories.length === 0 && !error" class="empty-state">
+    <p>Enter a username to get started.</p>
+  </div>
+</div>
